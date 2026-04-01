@@ -40,8 +40,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $mail->isSMTP();
     $mail->Host = 'smtp.gmail.com';
     $mail->SMTPAuth = true;
-    $mail->Username = 'sc22cs301124@medicaps.ac.in'; // Your Gmail
-    $mail->Password = 'xezk uphx jllv vseu'; // Your Gmail App Password
+    $mail->Username = 'ldaekrg@gmail.com'; // Your Gmail
+    $mail->Password = 'iinu fiug aspr gkcq'; // Your Gmail App Password
     $mail->SMTPSecure = 'tls';
     $mail->Port = 587;
     

@@ -18,7 +18,7 @@ function send_email($email, $otp) {
         $mail->Host = 'smtp.gmail.com'; // Set the SMTP server to send through
         $mail->SMTPAuth = true;
         $mail->Username = 'sc22cs301124@medicaps.ac.in'; // SMTP username
-        $mail->Password = 'xezk uphx jllv vseu'; // SMTP password
+        $mail->Password = 'iinu fiug aspr gkcq'; // SMTP password
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
 

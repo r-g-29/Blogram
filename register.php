@@ -38,9 +38,12 @@
         }
 
         .logo h1 {
-            color: white;
-            font-size: 28px;
+            color: #ff416c;
+            font-family: 'Pacifico', cursive;
+            font-size: 36px;
             font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            transform: scale(1.2);
         }
 
         .form-group {
@@ -214,8 +217,8 @@
         // Username validation
         document.getElementById('username').addEventListener('input', async function() {
             const username = this.value;
-            if(username.length < 3) {
-                showError('username', 'Username must be at least 3 characters');
+            if(username.length === 0) {
+                showError('username', 'Username cannot be empty');
                 validUsername = false;
             } else {
                 const response = await fetch('check_username.php', {
@@ -240,10 +243,16 @@
         // Email validation
         document.getElementById('email').addEventListener('input', async function() {
             const email = this.value;
-            if(!isValidEmail(email)) {
-                showError('email', 'Please enter a valid email');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if(email.length === 0) {
+                showError('email', 'Email cannot be empty');
+                validEmail = false;
+            } else if(!emailRegex.test(email)) {
+                showError('email', 'Please enter a valid email format');
                 validEmail = false;
             } else {
+                // Check if email is already registered
                 const response = await fetch('check_email.php', {
                     method: 'POST',
                     body: JSON.stringify({ email: email }),
@@ -352,9 +361,7 @@
             document.getElementById(field).style.borderColor = 'rgba(255, 255, 255, 0.2)';
         }
 
-        function isValidEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        }
+        
 
         // Form submission
         document.getElementById('registerForm').addEventListener('submit', async function(e) {

@@ -206,7 +206,7 @@ $display_name = !empty($name) ? $name : $username;
     </div>
 
     <footer>
-        <p>&copy; 2023 Blogram. All rights reserved.</p>
+        <p>&copy; 2025 Blogram. All rights reserved.</p>
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>

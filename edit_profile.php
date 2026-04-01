@@ -94,56 +94,131 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary-color: #7C3AED;
+            --secondary-color: #4F46E5;
+            --accent-color: #EC4899;
+            --background-dark: #1E1E2E;
+            --text-light: #F8FAFC;
+            --text-muted: #CBD5E1;
+        }
+
         body {
             font-family: 'Poppins', sans-serif;
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-            background-size: 400% 400%;
-            animation: gradient 15s ease infinite;
+            background: var(--background-dark);
+            color: var(--text-light);
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+            overflow-x: hidden;
         }
 
-        @keyframes gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            z-index: -1;
         }
 
         .profile-container {
-            max-width: 500px;
-            width: 85%;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            padding: 25px;
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 600px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .profile-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
         }
 
         .header-container {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .back-button i {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .back-button:hover i {
+            transform: translateX(-3px);
+        }
+
+        h1 {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .profile-preview {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            position: relative;
         }
 
         .profile-picture {
-            width: 150px;
-            height: 150px;
+            width: 180px;
+            height: 180px;
             border-radius: 50%;
             object-fit: cover;
-            border: 4px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            margin-bottom: 15px;
+            border: 4px solid rgba(124, 58, 237, 0.3);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .profile-picture:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-color);
+            box-shadow: 0 12px 40px rgba(236, 72, 153, 0.3);
         }
 
         .picture-upload {
@@ -153,107 +228,196 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .upload-button {
             position: absolute;
-            bottom: 20px;
+            bottom: 25px;
             right: 0;
-            background: #2196F3;
+            background: var(--primary-color);
             border-radius: 50%;
-            padding: 8px;
+            padding: 12px;
             cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s ease;
+            border: 3px solid var(--background-dark);
+        }
+
+        .upload-button:hover {
+            background: var(--accent-color);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
         }
 
         .upload-button i {
             color: white;
-            font-size: 16px;
-        }
-
-        h1 {
-            color: white;
-            margin: 0;
-            font-size: 24px;
+            font-size: 18px;
         }
 
         .username {
-            color: white;
-            font-size: 18px;
-            margin-top: 10px;
+            color: var(--text-light);
+            font-size: 20px;
+            margin-top: 15px;
+            font-weight: 500;
             opacity: 0.9;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            position: relative;
         }
 
         label {
             display: block;
-            color: white;
-            margin-bottom: 8px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
             font-size: 14px;
+            font-weight: 500;
         }
 
         input[type="text"],
         textarea {
             width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            font-size: 14px;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            font-size: 15px;
             box-sizing: border-box;
-        }
-
-        textarea {
-            height: 100px;
-            resize: vertical;
-        }
-
-        .submit-btn {
-            background: linear-gradient(45deg, #2196F3 0%, #1976D2 50%, #1565C0 100%);
-            color: white;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
-            font-size: 16px;
-            font-weight: 500;
             transition: all 0.3s ease;
         }
 
-        .submit-btn:hover {
-            background: linear-gradient(45deg, #1E88E5 0%, #1565C0 50%, #0D47A1 100%);
-            transform: translateY(-2px);
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
         }
 
-        .error {
-            color: #ff4444;
-            font-size: 14px;
-            margin-top: 5px;
+        textarea {
+            height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent
+            );
+            transition: 0.5s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
         }
 
         .word-count {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 12px;
+            color: var(--text-muted);
+            font-size: 13px;
             text-align: right;
-            margin-top: 5px;
+            margin-top: 8px;
         }
 
         .error-message {
-            background: rgba(255, 0, 0, 0.1);
+            background: rgba(236, 72, 153, 0.1);
             color: #ff4444;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
             text-align: center;
+            border: 1px solid rgba(236, 72, 153, 0.2);
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+            opacity: 1;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .error-message.hide {
+            opacity: 0;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+            opacity: 1;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .success-message.hide {
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message-timer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: currentColor;
+            width: 100%;
+            transform-origin: left;
+            animation: timer 5s linear;
+        }
+
+        @keyframes timer {
+            from {
+                transform: scaleX(1);
+            }
+            to {
+                transform: scaleX(0);
+            }
         }
 
         .loader {
-            width: 20px;
-            height: 20px;
-            border: 2px solid #ffffff;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
-            border-top-color: transparent;
+            border-top-color: white;
             animation: spin 1s linear infinite;
             display: inline-block;
             margin-left: 10px;
@@ -272,18 +436,70 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .submit-btn.loading .loader {
             display: inline-block;
         }
+
+        /* Add floating animation to profile picture */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .profile-picture {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Add glass morphism effect to form inputs */
+        .form-group input[type="text"],
+        .form-group textarea {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Add subtle hover effect to form groups */
+        .form-group:hover label {
+            color: var(--primary-color);
+        }
+
+        /* Add responsive design */
+        @media (max-width: 768px) {
+            .profile-container {
+                width: 95%;
+                padding: 30px 20px;
+            }
+
+            .profile-picture {
+                width: 150px;
+                height: 150px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="profile-container">
         <div class="header-container">
+            <a href="view_profile.php" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Back to Profile
+            </a>
             <h1>Edit Profile</h1>
         </div>
 
         <form method="POST" action="" enctype="multipart/form-data" id="profileForm">
             <?php if (isset($error_message)): ?>
-            <div class="error-message">
+            <div class="error-message" id="errorMessage">
+                <div class="message-timer"></div>
                 <?php echo htmlspecialchars($error_message); ?>
+            </div>
+            <?php endif; ?>
+
+            <?php if (isset($update_successful) && $update_successful): ?>
+            <div class="success-message" id="successMessage">
+                <div class="message-timer"></div>
+                Profile updated successfully!
             </div>
             <?php endif; ?>
 
@@ -338,6 +554,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script>
+        function setupAutoDismiss() {
+            const messages = document.querySelectorAll('.error-message, .success-message');
+            messages.forEach(message => {
+                setTimeout(() => {
+                    message.classList.add('hide');
+                    setTimeout(() => {
+                        message.remove();
+                    }, 300);
+                }, 5000); // Message will be visible for 5 seconds
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', setupAutoDismiss);
+
+        let formChanged = false;
+        const originalFormData = {
+            name: document.getElementById('name').value,
+            bio: document.getElementById('bio').value,
+            interests: document.getElementById('interests').value,
+            profilePicture: document.getElementById('profilePicture').src
+        };
+
+        document.getElementById('profileForm').addEventListener('change', function() {
+            formChanged = true;
+        });
+
+        document.querySelector('.back-button').addEventListener('click', function(e) {
+            if (formChanged) {
+                e.preventDefault();
+                if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
+                    window.location.href = 'view_profile.php';
+                }
+            }
+        });
+
         function previewImage(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
@@ -357,7 +608,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             countElement.textContent = `${words}/100 words`;
         }
 
-        // Add event listeners for word count
         document.getElementById('bio').addEventListener('input', function() {
             updateWordCount(this, document.getElementById('bioWordCount'));
         });
@@ -366,7 +616,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             updateWordCount(this, document.getElementById('interestsWordCount'));
         });
 
-        // Initial word count update
         updateWordCount(document.getElementById('bio'), document.getElementById('bioWordCount'));
         updateWordCount(document.getElementById('interests'), document.getElementById('interestsWordCount'));
 
@@ -374,7 +623,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             const submitBtn = document.getElementById('submitBtn');
             const loader = document.getElementById('submitLoader');
             
-            // Show loader
             submitBtn.classList.add('loading');
             loader.style.display = 'block';
         });

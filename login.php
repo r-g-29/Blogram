@@ -15,6 +15,7 @@ $error_message = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = $_POST['username'];
     $password = $_POST['password'];
+    $remember = isset($_POST['remember']) ? true : false;
 
     // Prepare and execute the SQL statement
     $stmt = $conn->prepare("SELECT user_id, password FROM users WHERE username = ?");
@@ -30,6 +31,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $stmt->fetch();
         if (password_verify($password, $hashed_password)) {
             $_SESSION['user_id'] = $user_id;
+            $_SESSION['username'] = $username;
+            
+            // Handle Remember Me
+            if ($remember) {
+                // Generate a secure token
+                $token = bin2hex(random_bytes(32));
+                $expires = date('Y-m-d H:i:s', strtotime('+30 days'));
+                
+                // Store token in database
+                $stmt = $conn->prepare("INSERT INTO remember_tokens (user_id, token, expires_at) VALUES (?, ?, ?)");
+                $stmt->bind_param("iss", $user_id, $token, $expires);
+                $stmt->execute();
+                
+                // Set cookie
+                setcookie('remember_token', $token, strtotime('+30 days'), '/', '', true, true);
+            }
+            
             header("Location: profile.php");
             exit();
         } else {
@@ -37,6 +55,38 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     } else {
         $error_message = "Invalid username or password.";
+    }
+    $stmt->close();
+}
+
+// Check for remember me cookie
+if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_token'])) {
+    $token = $_COOKIE['remember_token'];
+    
+    // Verify token in database
+    $stmt = $conn->prepare("SELECT user_id FROM remember_tokens WHERE token = ? AND expires_at > NOW()");
+    $stmt->bind_param("s", $token);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows > 0) {
+        $user_id = $result->fetch_assoc()['user_id'];
+        $_SESSION['user_id'] = $user_id;
+        
+        // Get username for the user
+        $stmt = $conn->prepare("SELECT username FROM users WHERE user_id = ?");
+        $stmt->bind_param("i", $user_id);
+        $stmt->execute();
+        $username_result = $stmt->get_result();
+        if ($username_result->num_rows > 0) {
+            $_SESSION['username'] = $username_result->fetch_assoc()['username'];
+        }
+        
+        header("Location: profile.php");
+        exit();
+    } else {
+        // Token expired or invalid, remove cookie
+        setcookie('remember_token', '', time() - 3600, '/');
     }
     $stmt->close();
 }
@@ -50,182 +100,194 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <title>Login - Blogram</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css"> <!-- Link to your CSS file -->
+    <link rel="stylesheet" href="css/styles.css">
     <style>
-        body {
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
             font-family: 'Roboto', sans-serif;
+        }
+
+        body {
             background: url('images/luca-micheli-ruWkmt3nU58-unsplash.jpg') no-repeat center center/cover;
-            color: #333;
-            display: flex;
-            flex-direction: column;
             min-height: 100vh;
-        }
-        .main-content {
-            flex: 1;
             display: flex;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
         }
+
         .container {
+            background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
             text-align: center;
-            width: 100%;
-            max-width: 400px;
-            background: rgba(255, 255, 255, 0.2); /* Semi-transparent background */
-            animation: fadeIn 1s ease-in-out; /* Animation effect */
+            margin-bottom: 30px;
         }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-        .container h2 {
-            margin-bottom: 20px;
+
+        .logo h1 {
+            color: #ff416c;
             font-family: 'Pacifico', cursive;
             font-size: 36px;
-            color: #ff416c;
-            transform: scale(1.2); /* Increase the size of the word "Login" */
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            transform: scale(1.2);
         }
-        .input-group {
+
+        .form-group {
             margin-bottom: 20px;
             position: relative;
-            display: flex;
-            align-items: center;
         }
-        .input-group input {
-            width: calc(100% - 40px);
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group input {
+            width: 100%;
             padding: 15px 20px;
-            border: 1px solid #ddd;
+            border: 2px solid #ddd;
             border-radius: 30px;
             font-size: 16px;
-            transition: border-color 0.3s;
-            background: transparent;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
             color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
-        .input-group input:focus {
+
+        .form-group input:focus {
+            border-color: #ff416c;
             outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.2);
+            transform: translateY(-2px);
         }
-        .input-group input.valid {
-            border-color: green;
+
+        .form-group input::placeholder {
+            color: rgba(51, 51, 51, 0.7);
         }
-        .input-group .valid-icon {
-            position: absolute;
-            right: 15px;
-            color: green;
-            display: none;
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
         }
-        .input-group input.valid + .valid-icon {
-            display: block;
+
+        .remember-me input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
         }
+
         .submit-btn {
             width: 100%;
             padding: 15px;
+            background: #ff416c;
             border: none;
             border-radius: 30px;
-            background: #ff2d2d;
             color: white;
             font-size: 16px;
+            font-weight: 500;
             cursor: pointer;
-            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.3);
         }
+
         .submit-btn:hover {
-            background: #e60000;
+            transform: translateY(-2px);
+            background: #ff2d2d;
+            box-shadow: 0 6px 20px rgba(255, 65, 108, 0.4);
         }
+
         .loader {
             display: none;
             width: 30px;
             height: 30px;
             border: 4px solid #f3f3f3;
             border-radius: 50%;
-            border-top: 4px solid #ff2d2d;
+            border-top: 4px solid #ff416c;
             animation: spin 2s linear infinite;
             margin: 0 auto;
         }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+
         .message {
             margin-top: 10px;
             font-size: 14px;
-            color: red;
+            color: #ff2d2d;
+            text-align: center;
+            background: rgba(255, 45, 45, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            backdrop-filter: blur(5px);
         }
-        .signup-link {
-            margin-top: 20px;
-            font-size: 14px;
-            color: white;
-            font-weight: bold;
-        }
-        .signup-link a {
-            color: #ff416c;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        .signup-link a:hover {
-            text-decoration: underline;
-        }
+
         .forgot-password {
-            margin-top: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            color: white;
+            text-align: center;
+            margin-top: 15px;
         }
+
         .forgot-password a {
             color: #ff416c;
             text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
         }
+
         .forgot-password a:hover {
             text-decoration: underline;
         }
-        footer {
-            padding: 10px 0;
+
+        .signup-link {
             text-align: center;
-            font-size: 14px;
+            margin-top: 20px;
             color: #333;
-            background: none; /* Remove background */
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
         }
+
+        .signup-link a {
+            color: #ff416c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
         @media (max-width: 768px) {
             .container {
-                padding: 20px;
-                max-width: 90%;
-            }
-            .container h2 {
-                font-size: 28px;
-            }
-            .input-group input {
-                padding: 10px 15px;
-                font-size: 14px;
-            }
-            .submit-btn {
-                padding: 10px;
-                font-size: 14px;
+                width: 90%;
+                padding: 30px;
             }
         }
+
         @media (max-width: 480px) {
             .container {
-                padding: 15px;
-                max-width: 95%;
-            }
-            .container h2 {
-                font-size: 24px;
-            }
-            .input-group input {
-                padding: 8px 10px;
-                font-size: 12px;
-            }
-            .submit-btn {
-                padding: 8px;
-                font-size: 12px;
+                width: 95%;
+                padding: 20px;
             }
         }
     </style>
@@ -241,30 +303,33 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </script>
 </head>
 <body>
-    <div class="main-content">
-        <div class="container">
-            <h2>Login</h2>
-            <?php if (!empty($error_message)) { echo '<p id="error_message" class="message">' . $error_message . '</p>'; } ?>
-            <form method="post" onsubmit="showLoader();">
-                <div class="input-group">
-                    <input type="text" id="username" name="username" placeholder="Username" required>
-                </div>
-                <div class="input-group">
-                    <input type="password" id="password" name="password" placeholder="Password" required>
-                </div>
-                <button type="submit" class="submit-btn">Login</button>
-                <div class="loader"></div>
-            </form>
-            <div class="forgot-password">
-                <a href="forgot_password.php">Forgot Password?</a>
+    <div class="container">
+        <div class="logo">
+            <h1>Login</h1>
+        </div>
+        <?php if (!empty($error_message)) { echo '<p id="error_message" class="message">' . $error_message . '</p>'; } ?>
+        <form method="post" onsubmit="showLoader();">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
             </div>
-            <div class="signup-link">
-                Don't have an account? <a href="register.php">Sign up</a>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
             </div>
+            <div class="remember-me">
+                <input type="checkbox" id="remember" name="remember">
+                <label for="remember">Remember me</label>
+            </div>
+            <button type="submit" class="submit-btn">Login</button>
+            <div class="loader"></div>
+        </form>
+        <div class="forgot-password">
+            <a href="forgot_password.php">Forgot Password?</a>
+        </div>
+        <div class="signup-link">
+            Don't have an account? <a href="register.php">Sign up</a>
         </div>
     </div>
-    <footer>
-        &copy; <?php echo date("Y"); ?> Blogram. All rights reserved.
-    </footer>
 </body>
 </html>

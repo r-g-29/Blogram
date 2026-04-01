@@ -51,6 +51,8 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css"> <!-- Link to your CSS file -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three/examples/js/loaders/FBXLoader.js"></script>
     <style>
         body {
             margin: 0;
@@ -63,6 +65,7 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
             height: 100vh;
             overflow: hidden; /* Lock scroll bar */
         }
+
         .video-background {
             position: fixed;
             top: 0;
@@ -72,16 +75,27 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
             object-fit: cover;
             z-index: -1; /* Ensure the video is behind other content */
         }
+
+        #3d-model-container {
+            width: 100%;
+            height: 300px; /* Adjust height as needed */
+            position: absolute; /* Position it above the video */
+            top: 50px; /* Adjust the vertical position */
+            z-index: 1; /* Ensure it's above the video background */
+        }
+
         .welcome-message {
             font-size: 50px; /* Increased font size */
-            color: black; /* Changed color to white */
+            color: black; /* Changed color to black */
             text-align: center;
             margin: 20px 0;
             opacity: 0;
             animation: fadeInWords 0.1s forwards; /* Decreased starting time */
             font-family: 'Pacifico', cursive; /* Changed font style */
             font-weight: bold; /* Made it bold */
-
+            margin-top: 20px; /* Add space below the 3D model */
+            z-index: 2; /* Ensure it's above the 3D model */
+            position: relative;
         }
 
         .welcome-message span {
@@ -108,7 +122,6 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
             height: 40px;
             display: flex;
             justify-content: center;
-
             align-items: center;
             cursor: pointer;
             font-size: 20px;
@@ -116,6 +129,8 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
             opacity: 0; /* Initially hidden */
             margin-top: 20px; /* Space below the welcome message */
             margin-left: 10px; /* Shifted to the right */
+            z-index: 2; /* Ensure it's above the 3D model */
+            position: relative;
         }
         .arrow-button.show {
             opacity: 1; /* Show after animation */
@@ -132,6 +147,7 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
             color: #fff;
             padding: 10px 0;
             font-size: 12px;
+            z-index: 2; /* Ensure it's above the video */
         }
         .container {
             background: rgba(255, 255, 255, 0.1);
@@ -437,6 +453,38 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
                     window.location.href = 'blogs.php';
                 }
             });
+
+            // Initialize Three.js scene
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / 300, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true }); // Enable transparency
+            renderer.setSize(window.innerWidth, 300);
+            document.getElementById('3d-model-container').appendChild(renderer.domElement);
+
+            // Add lighting
+            const light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(0, 1, 1).normalize();
+            scene.add(light);
+
+            // Load FBX model
+            const loader = new THREE.FBXLoader();
+            loader.load('images/waving.fbx', function (object) {
+                object.scale.set(0.05, 0.05, 0.05); // Adjust scale as needed
+                object.position.y = -50; // Adjust position to fit the container
+                scene.add(object);
+            }, undefined, function (error) {
+                console.error('An error occurred while loading the FBX model:', error);
+            });
+
+            // Set camera position
+            camera.position.z = 200;
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            }
+            animate();
         });
     </script>
 </head>
@@ -445,6 +493,9 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
         <source src="images/8733062-uhd_3840_2160_30fps.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
+
+    <!-- Container for the 3D model -->
+    <div id="3d-model-container"></div>
 
     <div class="welcome-message">
         Hi <?php echo htmlspecialchars($display_name); ?>, Blogram Welcomes You!
@@ -455,7 +506,7 @@ $has_complete_profile = !empty($user['bio']) && !empty($user['name']);
     </button>
 
     <footer>
-        <p>&copy; 2023 Blogram. All rights reserved.</p>
+        <p>&copy; 2025 Blogram. All rights reserved.</p>
     </footer>
 </body>
 </html>

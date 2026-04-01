@@ -1341,6 +1341,312 @@
                 height: 32px;
             }
         }
+
+        /* Add these new styles */
+        .features-section {
+            padding: 80px 20px;
+            background: #f8f9fa;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: #ff416c;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .testimonials-section {
+            padding: 80px 20px;
+            background: #fff;
+        }
+
+        .testimonials-section h2 {
+            text-align: center;
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 50px;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .testimonial-content {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .testimonial-content i {
+            color: #ff416c;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .testimonial-content p {
+            color: #666;
+            line-height: 1.6;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        .testimonial-author {
+            text-align: right;
+        }
+
+        .testimonial-author h4 {
+            color: #333;
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .testimonial-author span {
+            color: #ff416c;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #ff416c 0%, #ff2d2d 100%);
+            padding: 80px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .cta-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cta-content h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .cta-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .cta-section .cta-button {
+            background: white;
+            color: #ff416c;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cta-section .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .testimonial-card {
+                margin: 0 20px;
+            }
+
+            .cta-content h2 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Newsletter Section */
+        .newsletter-section {
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            padding: 80px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .newsletter-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .newsletter-content h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .newsletter-btn {
+            padding: 15px 30px;
+            background: #ff416c;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-btn:hover {
+            background: #ff2d2d;
+            transform: translateY(-2px);
+        }
+
+        /* Enhanced Footer Styles */
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            color: #ff416c;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-family: 'Pacifico', cursive;
+        }
+
+        .footer-section p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-section ul li a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section ul li a:hover {
+            color: #ff416c;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: #ff416c;
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-bottom p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .newsletter-btn {
+                width: 100%;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1375,78 +1681,193 @@
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <h1>Welcome to Blogram</h1>
-            <p>Share your thoughts and connect with others!</p>
+            <p>Your Creative Space for Storytelling and Knowledge Sharing</p>
+            <p>Join our community of writers, thinkers, and innovators</p>
             <div class="cta-buttons-container">
-                <a href="register.php" class="cta-button">Get Started</a>
-                <a href="blogs.php" class="cta-button">Explore Blogs</a>
+                <a href="register.php" class="cta-button">Start Writing</a>
+                <a href="blogs.php" class="cta-button">Explore Stories</a>
             </div>
         </div>
     </div>
 
-    <h2 class="featured-blogs-heading">Featured Blogs</h2>
+    <div class="features-section">
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-pen-fancy"></i>
+                <h3>Express Yourself</h3>
+                <p>Share your thoughts, ideas, and experiences with a global audience</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-users"></i>
+                <h3>Connect & Engage</h3>
+                <p>Build meaningful connections with fellow writers and readers</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Grow Together</h3>
+                <p>Learn and improve your writing skills through community feedback</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-globe"></i>
+                <h3>Global Reach</h3>
+                <p>Your stories can reach readers from around the world</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="featured-blogs-heading">Featured Stories</h2>
     <div class="featured-blogs animate-on-scroll">
-        <!-- Example Blog Cards -->
         <div class="blog-card">
             <img src="images/david-becker-ea4FS8zIsqE-unsplash.jpg" alt="Blog 1">
-            <h3>Exploring the Mountains</h3>
-            <p>Join us on an adventurous journey through the majestic mountains. Discover the beauty of nature and the thrill of hiking.</p>
+            <h3>The Art of Storytelling</h3>
+            <p>Discover the power of narrative and how to craft compelling stories that resonate with your readers.</p>
             <div class="icons">
-                <span><i class="fas fa-user"></i> John Doe</span>
-                <span><i class="fas fa-calendar-alt"></i> Jan 1, 2023</span>
-                <span><i class="fas fa-comments"></i> 5 Comments</span>
+                <span><i class="fas fa-user"></i> Sarah Johnson</span>
+                <span><i class="fas fa-calendar-alt"></i> Jan 15, 2024</span>
+                <span><i class="fas fa-comments"></i> 12 Comments</span>
             </div>
         </div>
         <div class="blog-card">
             <img src="images/jonny-gios-49U_31wsJxU-unsplash.jpg" alt="Blog 2">
-            <h3>City Life Adventures</h3>
-            <p>Experience the hustle and bustle of city life. From skyscrapers to street food, explore what makes urban living exciting.</p>
+            <h3>Digital Writing Tips</h3>
+            <p>Learn essential techniques for creating engaging content in the digital age.</p>
             <div class="icons">
-                <span><i class="fas fa-user"></i> Jane Smith</span>
-                <span><i class="fas fa-calendar-alt"></i> Feb 15, 2023</span>
-                <span><i class="fas fa-comments"></i> 10 Comments</span>
+                <span><i class="fas fa-user"></i> Michael Chen</span>
+                <span><i class="fas fa-calendar-alt"></i> Jan 20, 2024</span>
+                <span><i class="fas fa-comments"></i> 8 Comments</span>
             </div>
         </div>
         <div class="blog-card">
             <img src="images/sean-lee-8p02cxiNGl4-unsplash.jpg" alt="Blog 3">
-            <h3>Serenity by the Lake</h3>
-            <p>Find peace and tranquility by the serene lake. A perfect getaway to relax and rejuvenate amidst nature's beauty.</p>
+            <h3>Building Your Brand</h3>
+            <p>Strategies for developing your personal brand as a writer and content creator.</p>
             <div class="icons">
-                <span><i class="fas fa-user"></i> Alice Johnson</span>
-                <span><i class="fas fa-calendar-alt"></i> Mar 10, 2023</span>
-                <span><i class="fas fa-comments"></i> 8 Comments</span>
+                <span><i class="fas fa-user"></i> Emma Davis</span>
+                <span><i class="fas fa-calendar-alt"></i> Jan 25, 2024</span>
+                <span><i class="fas fa-comments"></i> 15 Comments</span>
             </div>
         </div>
     </div>
 
     <div class="why-blogram animate-on-scroll">
-        <h2>Why Blogram?</h2>
+        <h2>Why Choose Blogram?</h2>
         <div class="features-container">
             <div class="feature-item">
                 <i class="fas fa-pencil-alt"></i>
-                <span>Enhance Writing Skills</span>
+                <span>Creative Freedom</span>
             </div>
             <div class="feature-item">
                 <i class="fas fa-user-tie"></i>
-                <span>Build Personal Brand</span>
+                <span>Professional Growth</span>
             </div>
             <div class="feature-item">
                 <i class="fas fa-comments"></i>
-                <span>Engage in Discussions</span>
+                <span>Active Community</span>
             </div>
             <div class="feature-item">
                 <i class="fas fa-book"></i>
-                <span>Access Knowledge</span>
+                <span>Knowledge Hub</span>
             </div>
             <div class="feature-item">
                 <i class="fas fa-mobile-alt"></i>
-                <span>Stay Connected</span>
+                <span>Mobile Friendly</span>
             </div>
+        </div>
+    </div>
+
+    <div class="testimonials-section animate-on-scroll">
+        <h2>What Our Writers Say</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <i class="fas fa-quote-left"></i>
+                    <p>"Blogram has transformed my writing journey. The community support is incredible!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div>
+                        <h4>Alex Thompson</h4>
+                        <span>Travel Writer</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <i class="fas fa-quote-left"></i>
+                    <p>"The platform's features make it easy to share my stories and connect with readers."</p>
+                </div>
+                <div class="testimonial-author">
+                    <div>
+                        <h4>Maria Garcia</h4>
+                        <span>Tech Blogger</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <i class="fas fa-quote-left"></i>
+                    <p>"I've grown as a writer thanks to the valuable feedback from the Blogram community."</p>
+                </div>
+                <div class="testimonial-author">
+                    <div>
+                        <h4>David Kim</h4>
+                        <span>Fiction Writer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section animate-on-scroll">
+        <div class="cta-content">
+            <h2>Ready to Share Your Story?</h2>
+            <p>Join our community of writers and start your journey today</p>
+            <a href="register.php" class="cta-button">Get Started Now</a>
+        </div>
+    </div>
+
+    <div class="newsletter-section animate-on-scroll">
+        <div class="newsletter-content">
+            <h2>Stay Updated</h2>
+            <p>Subscribe to our newsletter for the latest stories and writing tips</p>
+            <form class="newsletter-form">
+                <input type="email" placeholder="Enter your email" required>
+                <button type="submit" class="newsletter-btn">Subscribe</button>
+            </form>
         </div>
     </div>
 
     <footer>
         <div class="footer-content">
-            <p>&copy; 2024 Blogram | Contact: contact@blogram.com</p>
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>About Blogram</h3>
+                    <p>Your creative space for storytelling and knowledge sharing. Join our community of writers and readers.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="blogs.php">Blogs</a></li>
+                        <li><a href="register.php">Register</a></li>
+                        <li><a href="login.php">Login</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Connect With Us</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> theblogram@gmail.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Medi-Caps University, Indore(M.P)</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Blogram. All rights reserved.</p>
+            </div>
         </div>
     </footer>
 

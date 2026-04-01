@@ -20,7 +20,7 @@ $user = $result->fetch_assoc();
 $stmt = $conn->prepare("
     SELECT 
         b.*,
-        (SELECT COUNT(*) FROM blog_comments WHERE blog_id = b.id) as comment_count,
+        (SELECT COUNT(*) FROM comments WHERE blog_id = b.id) as comment_count,
         (SELECT COUNT(*) FROM blog_likes WHERE blog_id = b.id) as like_count
     FROM blogs b 
     WHERE b.user_id = ?
@@ -594,148 +594,152 @@ $totalBlogs = count($blogs);
         }
 
         .comment-dialog {
-            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
+            display: none;
             justify-content: center;
             align-items: center;
+            z-index: 1000;
         }
 
         .comment-dialog-content {
-            background: #1a1a1a;
-            border-radius: 12px;
+            background: white;
             width: 90%;
-            max-width: 600px;
+            max-width: 400px;
             max-height: 80vh;
-            padding: 20px;
-            position: relative;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
         }
 
         .comment-header {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .comment-header h3 {
-            color: white;
             margin: 0;
-            font-size: 1.2rem;
+            font-size: 16px;
+            color: #333;
         }
 
         .close-btn {
             background: none;
             border: none;
-            color: rgba(255, 255, 255, 0.7);
+            font-size: 20px;
             cursor: pointer;
-            font-size: 1.2rem;
-            padding: 5px;
-            transition: color 0.3s ease;
-        }
-
-        .close-btn:hover {
-            color: white;
+            color: #666;
+            padding: 4px 8px;
         }
 
         .comments-container {
+            flex-grow: 1;
             overflow-y: auto;
-            max-height: calc(80vh - 80px);
-            padding-right: 10px;
+            padding: 0;
+            max-height: calc(80vh - 60px);
         }
 
         .comment-item {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 10px;
-            color: white;
-        }
-
-        .comment-user {
             display: flex;
-            align-items: center;
-            margin-bottom: 8px;
+            gap: 8px;
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
         }
 
-        .comment-user img {
-            width: 30px;
-            height: 30px;
+        .comment-user-avatar {
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            margin-right: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
         }
 
-        .comment-user-name {
-            font-weight: 500;
-            color: #2196F3;
+        .comment-user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
-        .comment-date {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-left: auto;
+        .comment-content {
+            flex-grow: 1;
+        }
+
+        .comment-user-info {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .comment-username {
+            font-weight: 600;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .comment-time {
+            font-size: 10px;
+            color: #888;
         }
 
         .comment-text {
-            color: rgba(255, 255, 255, 0.9);
-            line-height: 1.5;
+            font-size: 12px;
+            line-height: 1.3;
+            color: #444;
+            margin-top: 2px;
         }
 
-        /* Custom scrollbar for comments container */
+        .loading, .no-comments, .error {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .error {
+            color: #f44336;
+        }
+
         .comments-container::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
 
         .comments-container::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
+            background: #f5f5f5;
         }
 
         .comments-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 3px;
+            background: #ddd;
+            border-radius: 2px;
         }
 
+        /* Blog Options Menu Styling */
         .blog-options {
             position: relative;
         }
 
         .blog-options-toggle {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             cursor: pointer;
-            color: rgba(255, 255, 255, 0.7);
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .blog-options-toggle:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            padding: 5px;
+            color: #666;
         }
 
         .blog-options-menu {
             position: absolute;
             top: 100%;
             right: 0;
-            background: rgba(30, 30, 30, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: white;
             border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             min-width: 150px;
             display: none;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
             z-index: 100;
         }
 
@@ -745,46 +749,32 @@ $totalBlogs = count($blogs);
         }
 
         .blog-option-item {
-            padding: 10px 15px;
-            color: rgba(255, 255, 255, 0.8);
-            text-decoration: none;
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.3s ease;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s;
         }
 
         .blog-option-item:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
+            background-color: #f5f5f5;
         }
 
         .blog-option-item.delete-option {
-            color: #ff4444;
-        }
-
-        .blog-option-item.delete-option:hover {
-            background: rgba(255, 68, 68, 0.1);
+            color: #dc3545;
         }
 
         .blog-option-divider {
             height: 1px;
-            background: rgba(255, 255, 255, 0.1);
+            background: #eee;
             margin: 5px 0;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .dialog {
+        /* Delete Confirmation Dialog */
+        .delete-confirm-dialog {
             display: none;
             position: fixed;
             top: 0;
@@ -792,212 +782,53 @@ $totalBlogs = count($blogs);
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
             justify-content: center;
             align-items: center;
+            z-index: 1000;
         }
 
-        .dialog-content {
-            background: #1a1a1a;
+        .delete-dialog-content {
+            background: white;
+            padding: 20px;
             border-radius: 12px;
             width: 90%;
-            max-width: 600px;
-            padding: 20px;
-            position: relative;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            max-height: 90vh;
-            overflow-y: auto;
+            max-width: 400px;
+            text-align: center;
         }
 
-        .dialog-header {
+        .delete-dialog-content h3 {
+            margin: 0 0 15px 0;
+            color: #dc3545;
+        }
+
+        .delete-dialog-buttons {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .dialog-header h3 {
-            color: white;
-            margin: 0;
-            font-size: 1.2rem;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            color: white;
-            margin-bottom: 8px;
-        }
-
-        .form-group input[type="text"],
-        .form-group textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.05);
-            color: white;
-            font-size: 14px;
-        }
-
-        .form-group textarea {
-            height: 120px;
-            resize: vertical;
-        }
-
-        .current-image {
-            margin-top: 10px;
-            max-width: 200px;
-        }
-
-        .current-image img {
-            width: 100%;
-            border-radius: 6px;
-        }
-
-        .dialog-buttons {
-            display: flex;
-            justify-content: flex-end;
+            justify-content: center;
             gap: 10px;
             margin-top: 20px;
         }
 
-        .save-btn {
-            background: #2196F3;
+        .delete-btn {
+            background: #dc3545;
             color: white;
-            padding: 10px 30px;
             border: none;
-            border-radius: 6px;
+            padding: 8px 20px;
+            border-radius: 5px;
             cursor: pointer;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            width: 100%;
         }
 
-        .save-btn:hover {
-            background: #1976D2;
-        }
-
-        .warning-text {
-            color: #ff4444;
-            font-size: 0.9rem;
-            margin-top: 10px;
-        }
-
-        .success-message {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #4CAF50;
+        .cancel-btn {
+            background: #6c757d;
             color: white;
-            padding: 12px 24px;
-            border-radius: 8px;
-            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
-            z-index: 1000;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
         }
 
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeOut {
-            from {
-                opacity: 1;
-            }
-            to {
-                opacity: 0;
-            }
-        }
-
-        /* Update post content styles */
-        .post-content {
-            padding: 15px;
-        }
-
-        .post-image {
-            margin-bottom: 15px;
-        }
-
-        .post-image img {
-            width: 100%;
-            border-radius: 8px;
-            object-fit: cover;
-        }
-
-        .post-details {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .post-title, .post-description {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .post-title label, .post-description label {
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 0.8rem;
-            margin-right: 8px;
-        }
-
-        .post-hashtags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .hashtag {
-            background: rgba(33, 150, 243, 0.1);
-            color: #2196F3;
-            padding: 4px 10px;
-            border-radius: 15px;
-            font-size: 0.8rem;
-        }
-
-        /* Form styles */
-        .form-group label {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.9rem;
-            margin-bottom: 6px;
-        }
-
-        .form-group input[type="text"],
-        .form-group textarea {
-            font-size: 0.9rem;
-        }
-
-        .close-btn {
-            padding: 8px;
-            border-radius: 50%;
-            transition: background-color 0.3s ease;
-        }
-
-        .close-btn:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-
-        @media (max-width: 480px) {
-            .post-title, .post-description {
-                font-size: 0.85rem;
-            }
-            
-            .hashtag {
-                font-size: 0.75rem;
-            }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
@@ -1068,7 +899,7 @@ $totalBlogs = count($blogs);
             <div class="stat-item">
                 <?php
                 $total_comments = 0;
-                $stmt = $conn->prepare("SELECT COUNT(*) as total FROM blog_comments WHERE blog_id IN (SELECT id FROM blogs WHERE user_id = ?)");
+                $stmt = $conn->prepare("SELECT COUNT(*) as total FROM comments WHERE blog_id IN (SELECT id FROM blogs WHERE user_id = ?)");
                 $stmt->bind_param("i", $user_id);
                 $stmt->execute();
                 $result = $stmt->get_result();
@@ -1106,7 +937,7 @@ $totalBlogs = count($blogs);
                                     <i class="fas fa-edit"></i> Edit Blog
                                 </a>
                                 <div class="blog-option-divider"></div>
-                                <a href="#" onclick="deleteBlog(<?php echo htmlspecialchars($blog['id']); ?>); return false;" 
+                                <a href="#" onclick="showDeleteConfirmation(<?php echo htmlspecialchars($blog['id']); ?>); return false;" 
                                    class="blog-option-item delete-option">
                                     <i class="fas fa-trash-alt"></i> Delete Blog
                                 </a>
@@ -1121,17 +952,15 @@ $totalBlogs = count($blogs);
                             </div>
                         <?php endif; ?>
                         
-                        <div class="post-details">
+                        <div class="post-details" style="color: white;">
                             <div class="post-title">
                                 <label>Title:</label>
                                 <span><?php echo htmlspecialchars($blog['title']); ?></span>
                             </div>
-                            
                             <div class="post-description">
                                 <label>Description:</label>
                                 <span><?php echo htmlspecialchars($blog['description']); ?></span>
-                            </div>
-                            
+                            </div>  
                             <?php if (!empty($blog['hashtags'])): ?>
                                 <div class="post-hashtags">
                                     <?php
@@ -1178,10 +1007,6 @@ $totalBlogs = count($blogs);
         
         <div class="dropdown-content" id="dropdownContent">
             <?php if (isset($_SESSION['user_id'])): ?>
-                <a href="profile.php" class="dropdown-item">
-                    <i class="fas fa-user"></i>
-                    Profile
-                </a>
                 <a href="blogs.php" class="dropdown-item">
                     <i class="fas fa-blog"></i>
                     Blogs
@@ -1213,9 +1038,7 @@ $totalBlogs = count($blogs);
         <div class="comment-dialog-content">
             <div class="comment-header">
                 <h3>Comments</h3>
-                <button class="close-btn" onclick="closeCommentDialog()">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button class="close-btn" onclick="closeCommentDialog()">×</button>
             </div>
             <div class="comments-container" id="commentsContainer">
                 <!-- Comments will be loaded here -->
@@ -1223,63 +1046,14 @@ $totalBlogs = count($blogs);
         </div>
     </div>
 
-    <!-- Edit Blog Dialog -->
-    <div id="editBlogDialog" class="dialog">
-        <div class="dialog-content">
-            <div class="dialog-header">
-                <h3>Edit Blog</h3>
-                <button class="close-btn" onclick="closeEditDialog()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <form id="editBlogForm" class="edit-blog-form">
-                <input type="hidden" id="editBlogId" name="blog_id">
-                
-                <div class="form-group">
-                    <label>Title:</label>
-                    <input type="text" id="editTitle" name="title" required>
-                </div>
-                
-                <div class="form-group">
-                    <label>Description:</label>
-                    <textarea id="editDescription" name="description" required></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label>Hashtags:</label>
-                    <input type="text" id="editHashtags" name="hashtags" placeholder="e.g., #nature, #photography">
-                </div>
-                
-                <div class="form-group">
-                    <label>Change Image:</label>
-                    <input type="file" id="editImage" name="image" accept="image/*">
-                    <div id="currentImage" class="current-image">
-                        <img src="" alt="Current blog image">
-                    </div>
-                </div>
-                
-                <div class="dialog-buttons">
-                    <button type="submit" class="save-btn">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- Delete Confirmation Dialog -->
-    <div id="deleteConfirmDialog" class="dialog">
-        <div class="dialog-content">
-            <div class="dialog-header">
-                <h3>Delete Blog</h3>
-                <button class="close-btn" onclick="closeDeleteDialog()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="dialog-body">
-                <p>Are you sure you want to permanently delete this blog?</p>
-                <p class="warning-text">This action cannot be undone.</p>
-            </div>
-            <div class="dialog-buttons">
-                <button class="delete-btn" onclick="confirmDelete()">Delete</button>
+    <div id="deleteConfirmDialog" class="delete-confirm-dialog">
+        <div class="delete-dialog-content">
+            <h3>Delete Blog</h3>
+            <p>Are you sure you want to delete this blog?</p>
+            <p style="color: #dc3545; font-size: 14px;">This action cannot be undone.</p>
+            <div class="delete-dialog-buttons">
+                <button class="delete-btn" onclick="deleteBlog()">Delete</button>
                 <button class="cancel-btn" onclick="closeDeleteDialog()">Cancel</button>
             </div>
         </div>
@@ -1309,74 +1083,84 @@ $totalBlogs = count($blogs);
         }
     });
 
-    async function viewComments(blogId) {
+    // Add this function to handle comment button click
+    function viewComments(blogId) {
+        currentBlogId = blogId;
         const dialog = document.getElementById('commentDialog');
         const container = document.getElementById('commentsContainer');
         
-        try {
-            // Show dialog and loading state
-            dialog.style.display = 'flex';
-            container.innerHTML = '<div class="loading">Loading comments...</div>';
-            
-            // Fetch comments
-            const response = await fetch(`get_comments.php?blog_id=${blogId}`);
-            const data = await response.json();
-            
-            if (data.success) {
-                if (data.comments.length > 0) {
-                    container.innerHTML = data.comments.map(comment => `
-                        <div class="comment-item">
-                            <div class="comment-user">
-                                <img src="${comment.user_image || 'assets/default-avatar.png'}" 
-                                     alt="User avatar">
-                                <span class="comment-user-name">${comment.username}</span>
-                                <span class="comment-date">${formatDate(comment.created_at)}</span>
-                            </div>
-                            <div class="comment-text">${comment.comment}</div>
-                        </div>
-                    `).join('');
-                } else {
-                    container.innerHTML = '<div class="no-comments">No comments yet</div>';
+        // Show dialog
+        dialog.style.display = 'flex';
+        
+        // Show loading state
+        container.innerHTML = '<div class="loading">Loading comments...</div>';
+        
+        // Fetch comments
+        fetch(`get_comments.php?blog_id=${blogId}`)
+            .then(response => response.json())
+            .then(comments => {
+                container.innerHTML = '';
+                
+                if (comments.length === 0) {
+                    container.innerHTML = '<div class="no-comments">No comments yet. Be the first to comment!</div>';
+                    return;
                 }
-            } else {
-                container.innerHTML = '<div class="error">Failed to load comments</div>';
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            container.innerHTML = '<div class="error">Failed to load comments</div>';
-        }
+
+                comments.forEach(comment => {
+                    container.innerHTML += `
+                        <div class="comment-item">
+                            <div class="comment-user-avatar">
+                                <img src="${comment.profile_picture || 'assets/default-avatar.png'}" 
+                                     alt="${comment.username}" 
+                                     onerror="this.src='assets/default-avatar.png'">
+                            </div>
+                            <div class="comment-content">
+                                <div class="comment-header">
+                                    <div class="comment-user-info">
+                                        <span class="comment-username">${comment.username}</span>
+                                        <span class="comment-time">${comment.created_at}</span>
+                                    </div>
+                                </div>
+                                <div class="comment-text">${comment.comment_text}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            })
+            .catch(error => {
+                container.innerHTML = '<div class="error">Error loading comments. Please try again.</div>';
+                console.error('Error:', error);
+            });
     }
 
+    // Add close dialog function
     function closeCommentDialog() {
         const dialog = document.getElementById('commentDialog');
         dialog.style.display = 'none';
+        currentBlogId = null;
     }
 
-    function formatDate(dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
+    // Add event listeners for dialog
+    document.addEventListener('DOMContentLoaded', function() {
+        // Close dialog when clicking outside
+        document.getElementById('commentDialog').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCommentDialog();
+            }
         });
-    }
 
-    // Close dialog when clicking outside
-    document.getElementById('commentDialog').addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeCommentDialog();
-        }
+        // Close dialog with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeCommentDialog();
+            }
+        });
     });
 
-    // Close dialog with Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeCommentDialog();
-        }
-    });
+    // Global variable to store blog ID for deletion
+    let blogToDelete = null;
 
+    // Toggle blog options menu
     function toggleBlogOptions(blogId) {
         const menu = document.getElementById(`blogOptions${blogId}`);
         const allMenus = document.querySelectorAll('.blog-options-menu');
@@ -1389,13 +1173,30 @@ $totalBlogs = count($blogs);
         });
         
         menu.classList.toggle('show');
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function closeMenu(e) {
+            if (!e.target.closest('.blog-options')) {
+                menu.classList.remove('show');
+                document.removeEventListener('click', closeMenu);
+            }
+        });
     }
 
-    let blogToDelete = null;
+    // Edit blog function
+    function editBlog(blogId) {
+        // Redirect to edit page with blog ID
+        window.location.href = `edit_blog.php?id=${blogId}`;
+    }
 
-    function deleteBlog(blogId) {
+    // Delete blog functions
+    function showDeleteConfirmation(blogId) {
         blogToDelete = blogId;
-        document.getElementById('deleteConfirmDialog').style.display = 'flex';
+        const dialog = document.getElementById('deleteConfirmDialog');
+        dialog.style.display = 'flex';
+        
+        // Close the options menu
+        document.getElementById(`blogOptions${blogId}`).classList.remove('show');
     }
 
     function closeDeleteDialog() {
@@ -1403,162 +1204,58 @@ $totalBlogs = count($blogs);
         blogToDelete = null;
     }
 
-    function confirmDelete() {
-        if (blogToDelete) {
-            fetch('delete_blog.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    blog_id: blogToDelete
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const blogPost = document.querySelector(`.post[data-blog-id="${blogToDelete}"]`);
-                    blogPost.style.animation = 'fadeOut 0.3s ease';
-                    setTimeout(() => {
-                        blogPost.remove();
-                        updateBlogCount();
-                    }, 300);
-                    closeDeleteDialog();
-                } else {
-                    alert('Failed to delete blog: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred while deleting the blog');
-            });
-        }
-    }
+    function deleteBlog() {
+        if (!blogToDelete) return;
 
-    // Handle edit form submission
-    document.getElementById('editBlogForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        const blogId = document.getElementById('editBlogId').value;
-        
-        fetch('update_blog.php', {
+        fetch('delete_blog.php', {
             method: 'POST',
-            body: formData
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                blog_id: blogToDelete
+            })
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Update the blog post content in the DOM
-                const blogPost = document.querySelector(`.post[data-blog-id="${blogId}"]`);
-                if (blogPost) {
-                    blogPost.querySelector('.post-title').textContent = formData.get('title');
-                    blogPost.querySelector('.post-description').textContent = formData.get('description');
-                    
-                    // Update image if a new one was uploaded
-                    const imageFile = formData.get('image');
-                    if (imageFile && imageFile.size > 0 && data.image_url) {
-                        blogPost.querySelector('.post-image img').src = data.image_url;
-                    }
-                    
-                    // Show success message
-                    const successMessage = document.createElement('div');
-                    successMessage.className = 'success-message';
-                    successMessage.textContent = 'Blog updated successfully!';
-                    blogPost.appendChild(successMessage);
-                    
-                    // Remove success message after 3 seconds
-                    setTimeout(() => {
-                        successMessage.remove();
-                    }, 3000);
-                }
-                
-                closeEditDialog();
+                // Remove the blog post from the DOM with animation
+                const blogPost = document.querySelector(`[data-blog-id="${blogToDelete}"]`);
+                blogPost.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => {
+                    blogPost.remove();
+                    // Update blog count
+                    updateBlogCount();
+                }, 300);
+                closeDeleteDialog();
             } else {
-                alert('Failed to update blog: ' + data.message);
+                alert('Failed to delete blog: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('An error occurred while updating the blog');
+            alert('An error occurred while deleting the blog');
         });
-    });
+    }
 
-    // Close dialogs when clicking outside
-    document.querySelectorAll('.dialog').forEach(dialog => {
-        dialog.addEventListener('click', function(e) {
-            if (e.target === this) {
-                this.style.display = 'none';
-            }
-        });
-    });
-
-    // Close dialogs with Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            document.querySelectorAll('.dialog').forEach(dialog => {
-                dialog.style.display = 'none';
-            });
-            blogToDelete = null;
-        }
-    });
-
+    // Update blog count function
     function updateBlogCount() {
         const totalBlogs = document.querySelectorAll('.post').length;
-        const blogCountElement = document.querySelector('.total-blogs');
+        const blogCountElement = document.querySelector('.stat-number');
         if (blogCountElement) {
-            blogCountElement.textContent = `Total Blogs: ${totalBlogs}`;
+            blogCountElement.textContent = totalBlogs;
         }
     }
 
-    // Add fadeOut animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes fadeOut {
-            from {
-                opacity: 1;
-                transform: translateY(0);
-            }
-            to {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-        }
-    `;
-    document.head.appendChild(style);
-
-    function editBlog(blogId) {
-        const dialog = document.getElementById('editBlogDialog');
-        dialog.style.display = 'flex';
-        
-        // Close the options menu
-        document.getElementById(`blogOptions${blogId}`).classList.remove('show');
-        
-        // Fetch blog details
-        fetch(`get_blog_details.php?id=${blogId}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('editBlogId').value = data.blog.id;
-                    document.getElementById('editTitle').value = data.blog.title;
-                    document.getElementById('editDescription').value = data.blog.description;
-                    document.getElementById('editHashtags').value = data.blog.hashtags || '';
-                    
-                    const currentImageDiv = document.getElementById('currentImage');
-                    if (data.blog.image_url) {
-                        currentImageDiv.querySelector('img').src = data.blog.image_url;
-                        currentImageDiv.style.display = 'block';
-                    } else {
-                        currentImageDiv.style.display = 'none';
-                    }
-                } else {
-                    alert('Failed to load blog details: ' + data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred while loading blog details');
+    // Close all menus when pressing Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.blog-options-menu').forEach(menu => {
+                menu.classList.remove('show');
             });
-    }
+            closeDeleteDialog();
+        }
+    });
     </script>
 </body>
 </html>

@@ -1,71 +1,81 @@
 <?php
 session_start();
-require_once 'includes/db.php';
+include 'includes/db.php';
+include 'includes/auth.php';
 
-header('Content-Type: application/json');
+if (!isLoggedIn()) {
+    echo json_encode(['success' => false, 'message' => 'User not logged in']);
+    exit;
+}
 
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+$data = json_decode(file_get_contents('php://input'), true);
+$blog_id = $data['blog_id'] ?? null;
+$action = $data['action'] ?? null;
+
+if (!$blog_id || !$action) {
+    echo json_encode(['success' => false, 'message' => 'Missing required parameters']);
     exit;
 }
 
 try {
-    $data = json_decode(file_get_contents('php://input'), true);
+    // Get blog owner's user_id
+    $stmt = $conn->prepare("SELECT user_id FROM blogs WHERE id = ?");
+    $stmt->bind_param("i", $blog_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $blog = $result->fetch_assoc();
     
-    if (!isset($data['blog_id']) || !isset($data['action'])) {
-        throw new Exception('Invalid request');
+    if (!$blog) {
+        echo json_encode(['success' => false, 'message' => 'Blog not found']);
+        exit;
     }
-
-    $blog_id = $data['blog_id'];
-    $user_id = $_SESSION['user_id'];
-    $action = $data['action'];
-
-    // Start transaction
-    $conn->begin_transaction();
-
+    
+    $blog_owner_id = $blog['user_id'];
+    
     if ($action === 'like') {
         // Add like
-        $stmt = $conn->prepare("
-            INSERT IGNORE INTO blog_likes (blog_id, user_id)
-            VALUES (?, ?)
-        ");
-    } else {
+        $stmt = $conn->prepare("INSERT INTO blog_likes (blog_id, user_id) VALUES (?, ?)");
+        $stmt->bind_param("ii", $blog_id, $_SESSION['user_id']);
+        $stmt->execute();
+        
+        // Create notification for blog owner
+        if ($blog_owner_id != $_SESSION['user_id']) {
+            $stmt = $conn->prepare("
+                INSERT INTO notifications (user_id, type, message, related_id)
+                VALUES (?, 'like', ?, ?)
+            ");
+            $message = "liked your blog post";
+            $stmt->bind_param("isi", $blog_owner_id, $message, $_SESSION['user_id']);
+            $stmt->execute();
+        }
+    } else if ($action === 'unlike') {
         // Remove like
-        $stmt = $conn->prepare("
-            DELETE FROM blog_likes 
-            WHERE blog_id = ? AND user_id = ?
-        ");
+        $stmt = $conn->prepare("DELETE FROM blog_likes WHERE blog_id = ? AND user_id = ?");
+        $stmt->bind_param("ii", $blog_id, $_SESSION['user_id']);
+        $stmt->execute();
+        
+        // Remove notification for blog owner
+        if ($blog_owner_id != $_SESSION['user_id']) {
+            $stmt = $conn->prepare("
+                DELETE FROM notifications 
+                WHERE user_id = ? AND type = 'like' AND related_id = ? AND message LIKE '%liked your blog post%'
+            ");
+            $stmt->bind_param("ii", $blog_owner_id, $_SESSION['user_id']);
+            $stmt->execute();
+        }
     }
-
-    $stmt->bind_param("ii", $blog_id, $user_id);
-    $stmt->execute();
-
+    
     // Get updated like count
-    $count_stmt = $conn->prepare("
-        SELECT COUNT(*) as like_count 
-        FROM blog_likes 
-        WHERE blog_id = ?
-    ");
-    $count_stmt->bind_param("i", $blog_id);
-    $count_stmt->execute();
-    $result = $count_stmt->get_result();
-    $like_count = $result->fetch_assoc()['like_count'];
-
-    // Commit transaction
-    $conn->commit();
-
-    echo json_encode([
-        'success' => true,
-        'likes' => $like_count
-    ]);
-
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM blog_likes WHERE blog_id = ?");
+    $stmt->bind_param("i", $blog_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $count = $result->fetch_assoc()['count'];
+    
+    echo json_encode(['success' => true, 'count' => $count]);
 } catch (Exception $e) {
-    if (isset($conn)) {
-        $conn->rollback();
-    }
-    echo json_encode([
-        'success' => false,
-        'message' => $e->getMessage()
-    ]);
+    echo json_encode(['success' => false, 'message' => 'Error processing like action']);
 }
+
+$conn->close();
 ?> 

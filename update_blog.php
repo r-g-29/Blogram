@@ -1,88 +1,112 @@
 <?php
 session_start();
-require_once 'includes/db.php';
+require 'includes/db.php';
 
 header('Content-Type: application/json');
 
+// Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Not authorized']);
+    echo json_encode(['success' => false, 'message' => 'Please login to continue']);
+    exit;
+}
+
+// Validate input
+if (!isset($_POST['blog_id']) || !isset($_POST['title']) || !isset($_POST['description'])) {
+    echo json_encode(['success' => false, 'message' => 'Missing required fields']);
+    exit;
+}
+
+$blog_id = intval($_POST['blog_id']);
+$user_id = $_SESSION['user_id'];
+$title = trim($_POST['title']);
+$description = trim($_POST['description']);
+$hashtags = isset($_POST['hashtags']) ? trim($_POST['hashtags']) : '';
+
+// Validate ownership
+$check_stmt = $conn->prepare("SELECT user_id FROM blogs WHERE id = ?");
+$check_stmt->bind_param("i", $blog_id);
+$check_stmt->execute();
+$result = $check_stmt->get_result();
+$blog = $result->fetch_assoc();
+
+if (!$blog || $blog['user_id'] !== $user_id) {
+    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
     exit;
 }
 
 try {
-    $blog_id = $_POST['blog_id'];
-    $title = trim($_POST['title']);
-    $description = trim($_POST['description']);
-    $hashtags = isset($_POST['hashtags']) ? trim($_POST['hashtags']) : '';
-    
-    // Validate inputs
-    if (empty($title) || empty($description)) {
-        throw new Exception('Title and description are required');
-    }
-    
-    // Start transaction
     $conn->begin_transaction();
-    
-    // Update blog text content
-    $stmt = $conn->prepare("
-        UPDATE blogs 
-        SET title = ?, description = ?, hashtags = ?, updated_at = NOW()
-        WHERE id = ? AND user_id = ?
-    ");
-    
-    $stmt->bind_param("sssii", $title, $description, $hashtags, $blog_id, $_SESSION['user_id']);
-    $stmt->execute();
-    
+
+    // Handle image upload if new image is provided
     $image_url = null;
-    
-    // Handle image upload if present
-    if (isset($_FILES['image']) && $_FILES['image']['size'] > 0) {
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $file = $_FILES['image'];
         $allowed_types = ['image/jpeg', 'image/png', 'image/gif'];
         
         if (!in_array($file['type'], $allowed_types)) {
-            throw new Exception('Invalid image format. Only JPG, PNG and GIF are allowed.');
+            throw new Exception('Invalid file type. Only JPG, PNG and GIF are allowed.');
         }
-        
-        $max_size = 5 * 1024 * 1024; // 5MB
-        if ($file['size'] > $max_size) {
-            throw new Exception('Image size should be less than 5MB');
+
+        // Generate unique filename
+        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = uniqid() . '.' . $ext;
+        $upload_path = 'uploads/blog_images/' . $filename;
+
+        // Create directory if it doesn't exist
+        if (!file_exists('uploads/blog_images')) {
+            mkdir('uploads/blog_images', 0777, true);
         }
-        
-        $upload_dir = 'uploads/blog_images/';
-        if (!file_exists($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
-        }
-        
-        $filename = uniqid() . '_' . basename($file['name']);
-        $filepath = $upload_dir . $filename;
-        
-        if (move_uploaded_file($file['tmp_name'], $filepath)) {
-            // Update image path in database
-            $stmt = $conn->prepare("UPDATE blogs SET image_url = ? WHERE id = ?");
-            $image_url = $filepath;
-            $stmt->bind_param("si", $image_url, $blog_id);
-            $stmt->execute();
+
+        // Move uploaded file
+        if (move_uploaded_file($file['tmp_name'], $upload_path)) {
+            $image_url = $upload_path;
+
+            // Delete old image if exists
+            $old_image_stmt = $conn->prepare("SELECT image_url FROM blogs WHERE id = ?");
+            $old_image_stmt->bind_param("i", $blog_id);
+            $old_image_stmt->execute();
+            $old_image = $old_image_stmt->get_result()->fetch_assoc();
+            
+            if ($old_image && $old_image['image_url'] && file_exists($old_image['image_url'])) {
+                unlink($old_image['image_url']);
+            }
         } else {
             throw new Exception('Failed to upload image');
         }
     }
-    
+
+    // Update blog
+    if ($image_url) {
+        $stmt = $conn->prepare("
+            UPDATE blogs 
+            SET title = ?, description = ?, hashtags = ?, image_url = ?, updated_at = CURRENT_TIMESTAMP 
+            WHERE id = ? AND user_id = ?
+        ");
+        $stmt->bind_param("ssssii", $title, $description, $hashtags, $image_url, $blog_id, $user_id);
+    } else {
+        $stmt = $conn->prepare("
+            UPDATE blogs 
+            SET title = ?, description = ?, hashtags = ?, updated_at = CURRENT_TIMESTAMP 
+            WHERE id = ? AND user_id = ?
+        ");
+        $stmt->bind_param("sssii", $title, $description, $hashtags, $blog_id, $user_id);
+    }
+
+    if (!$stmt->execute()) {
+        throw new Exception('Failed to update blog');
+    }
+
     $conn->commit();
-    
     echo json_encode([
         'success' => true,
-        'message' => 'Blog updated successfully',
-        'image_url' => $image_url
+        'message' => 'Blog updated successfully'
     ]);
 
 } catch (Exception $e) {
-    if ($conn->connect_error) {
-        $conn->rollback();
-    }
+    $conn->rollback();
     echo json_encode([
         'success' => false,
-        'message' => $e->getMessage()
+        'message' => 'Error: ' . $e->getMessage()
     ]);
 }
 
